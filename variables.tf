@@ -8,30 +8,6 @@ variable "resource_grp_location" {
   type        = string
 }
 
-variable "vnet_name" {
-  description = "Name of the virtual network"
-  type        = string
-}
-
-variable "vnet_address_prefix" {
-  description = "Address prefix for the virtual network"
-  type        = string
-}
-
-variable "vnet_subnet_count" {
-  description = "Number of subnets for the virtual network"
-  type        = number
-}
-
-variable "public-ip-count" {
-  description = "Number of public IPs to create"
-  type        = number
-}
-
-variable "network-interfaces-count" {
-  description = "Number of network interfaces to create"
-  type        = number
-}
 
 variable "network_security_group_rules" {
   description = "List of security rules for the network security group"
@@ -41,9 +17,21 @@ variable "network_security_group_rules" {
   }))
 }
 
-variable "virtual_machine_count" {
-  description = "Number of virtual machines to create"
-  type        = number
+
+variable "environment" {
+  type = map(object({
+    virtual_network_name = string
+    virtual_network_address_prefix = string
+    subnet_count = number
+    network_interfaces_count = number
+    public_ip_count = number
+    virtual_machine_count = number
+  })  )
 }
 
-
+variable "virtual_network_peering" {
+  type = map(object({
+    virtual_network_key = string
+    destination_virtual_network_name = string
+  }))
+}

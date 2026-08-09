@@ -17,3 +17,10 @@ output "network_interface_private_ip_addresses" {
 output "virtual_network_subnet_id" {
   value = azurerm_subnet.network-subnets[*].id
 }
+
+output "virtual_networks"{
+  value = tomap({
+    name = azurerm_virtual_network.virtual-network.name
+    id = azurerm_virtual_network.virtual-network.id
+  })
+}

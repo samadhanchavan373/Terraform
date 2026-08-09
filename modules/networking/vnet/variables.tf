@@ -41,3 +41,10 @@ variable "network_security_group_rules" {
     destination_port_range = string
   }))
 }
+
+variable "resource_prefix" {
+  description = "Resource prefix"
+  type        = string
+}
+
+

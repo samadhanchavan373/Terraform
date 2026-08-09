@@ -22,3 +22,8 @@ variable "virtual_machines_ip_addresses" {
   description = "IP addresses of the virtual machines"
   type        = list(string)
 }
+
+variable "resource_prefix" {
+  description = "Resource prefix"
+  type        = string
+}

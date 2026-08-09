@@ -1,10 +1,10 @@
 provider "azurerm" {
   features {}
-   client_id = "090e884a-d460-47db-9cc2-7556c3df64d1"
-  client_secret = ""
-  tenant_id = "d4f4c1e6-b689-400c-bd50-f72517748f44"
-  subscription_id = "2829a2c8-e971-4097-a3eb-91ee1afb973f"
+  # Prefer Azure CLI or env vars: ARM_CLIENT_ID, ARM_CLIENT_SECRET, ARM_TENANT_ID, ARM_SUBSCRIPTION_ID
+  client_id       = ""
+  client_secret   = ""
+  tenant_id       = "fb2148d0-ca47-4bd8-88f9-d06e824b3d32"
+  subscription_id = "7684024a-96e4-4650-bc78-4944723e69d5"
 }
 
 provider "local" {}
-

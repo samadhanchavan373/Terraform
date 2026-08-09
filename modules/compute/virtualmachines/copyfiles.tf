@@ -1,3 +1,9 @@
+resource "time_sleep" "wait_for_nginx_ready" {
+  create_duration = "180s"
+  depends_on      = [azurerm_linux_virtual_machine.linuxvm]
+}
+
+
 resource "null_resource" "copyfiles" {
   count = var.virtual_machine_count
   provisioner "file" {
@@ -5,27 +11,23 @@ resource "null_resource" "copyfiles" {
     destination = "/home/linuxadmin/Default.html"
 
     connection {
-      type        = "ssh"
-      user        = "linuxadmin"
-      password    = "testTEST@1234"
-      host        = var.virtual_machines_ip_addresses[count.index]
+      type     = "ssh"
+      user     = "linuxadmin"
+      password = "testTEST@1234"
+      host     = var.virtual_machines_ip_addresses[count.index]
     }
 
   }
-
   provisioner "remote-exec" {
-    inline = [
-         "while [ ! -f /var/lib/cloud/instance/boot-finished ]; do sleep 5; done",
-      "sudo mv /home/linuxadmin/Default.html /var/www/html/Default.html"
-    ]
+    inline = ["sudo mv /home/linuxadmin/Default.html /var/www/html/Default.html"]
 
     connection {
-       type        = "ssh"
-      user        = "linuxadmin"
-      password    = "testTEST@1234"
-      host        = var.virtual_machines_ip_addresses[count.index]
+      type     = "ssh"
+      user     = "linuxadmin"
+      password = "testTEST@1234"
+      host     = var.virtual_machines_ip_addresses[count.index]
     }
   }
 
-  depends_on = [azurerm_linux_virtual_machine.linuxvm] # Ensure the VM is created before copying files
+  depends_on = [time_sleep.wait_for_nginx_ready]
 }

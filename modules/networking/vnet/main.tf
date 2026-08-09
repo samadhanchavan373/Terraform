@@ -8,7 +8,7 @@ resource "azurerm_virtual_network" "virtual-network" {
 
 resource "azurerm_subnet" "network-subnets" {
   count = var.vnet_subnet_count
-  name                 = "subnet-${count.index + 1}"
+  name                 = "${var.resource_prefix}-subnet-${count.index + 1}"
   resource_group_name  = var.resource_grp_name
   virtual_network_name = azurerm_virtual_network.virtual-network.name
   address_prefixes     = [cidrsubnet(var.vnet_address_prefix, 8, count.index)]
@@ -16,7 +16,7 @@ resource "azurerm_subnet" "network-subnets" {
 
 resource "azurerm_public_ip" "public-ipaddress" {
   count              = var.public-ip-count
-  name                = "pip-${count.index + 1}"
+  name                = "${var.resource_prefix}-pip-${count.index + 1}"
   location            = var.resource_grp_location
   resource_group_name = var.resource_grp_name
   allocation_method   = "Static"
@@ -24,7 +24,7 @@ resource "azurerm_public_ip" "public-ipaddress" {
 
 resource "azurerm_network_interface" "network-interfaces" {
   count = var.network-interfaces-count
-  name                = "nic-${count.index + 1}"
+  name                = "${var.resource_prefix}-nic-${count.index + 1}"
   location            = var.resource_grp_location
   resource_group_name = var.resource_grp_name
 
@@ -38,7 +38,7 @@ resource "azurerm_network_interface" "network-interfaces" {
 }
 
 resource "azurerm_network_security_group" "network-security-group" {
-  name                = "network-nsg"
+  name                = "${var.resource_prefix}-network-nsg"
   location            = var.resource_grp_location
   resource_group_name = var.resource_grp_name
 

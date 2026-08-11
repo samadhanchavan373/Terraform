@@ -8,42 +8,51 @@ variable "resource_grp_location" {
   type        = string
 }
 
-variable "vnet_name" {
-  description = "Name of the virtual network"
-  type        = string
-}
-
-variable "vnet_address_prefix" {
-  description = "Address prefix for the virtual network"
-  type        = string
-}
-
-variable "vnet_subnet_count" {
-  description = "Number of subnets for the virtual network"
-  type        = number
-}
-
-variable "public-ip-count" {
-  description = "Number of public IPs to create"
-  type        = number
-}
-
-variable "network-interfaces-count" {
-  description = "Number of network interfaces to create"
-  type        = number
-}
 
 variable "network_security_group_rules" {
-  description = "List of security rules for the network security group"
+  description = "Network security group rules"
   type = list(object({
     priority               = number
     destination_port_range = string
   }))
 }
 
-variable "virtual_machine_count" {
-  description = "Number of virtual machines to create"
-  type        = number
+variable "environment" {
+  type = map(object({
+    virtual_network_address_space = string
+    subnets = map(object({
+      subnet_address_prefix = string
+      network_interfaces = list(object({
+        name                 = string
+        virtual_machine_name = string
+        script_name          = string
+      }))
+    }))
+  }))
+}
+
+variable "storage_account_details" {
+  type = map(string)
+}
+
+variable "container_names" {
+  type = list(string)
+}
+
+variable "blobs" {
+  type = map(object({
+    container_name = string
+    blob_location  = string
+  }))
 }
 
 
+variable "application_gateway_details" {  
+  type = list(string)
+}
+
+variable "backend_application_pool_details" {
+  type = map(object({
+    network_interface_name = string
+  }))
+}

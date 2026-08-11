@@ -8,36 +8,33 @@ variable "resource_grp_location" {
   type        = string
 }
 
-variable "vnet_name" {
-  description = "Name of the virtual network"
-  type        = string
-}
-
-variable "vnet_address_prefix" {
-  description = "Address prefix for the virtual network"
-  type        = string
-}
-
-variable "vnet_subnet_count" {
-  description = "Number of subnets for the virtual network"
-  type        = number
-}
-
-
-variable "public-ip-count" {
-  description = "Number of public IPs to create"
-  type        = number
-}
-
-variable "network-interfaces-count" {
-  description = "Number of network interfaces to create"
-  type        = number
-}
 
 variable "network_security_group_rules" {
-  description = "List of security rules for the network security group"
+  description = "Network security group rules"
+  type        = list(object({  
+    priority = number   
+    destination_port_range = string  
+  }))
+}
+
+variable "virtual_network_details" {
   type = list(object({
-    priority               = number
-    destination_port_range = string
+    virtual_network_name = string
+    virtual_network_address_space = string
+  }))
+}
+
+variable "subnet_details" {
+  type = list(object({
+    subnet_name = string
+    virtual_network_name = string
+    subnet_address_prefix = string
+  }))
+}
+
+variable "network_interface_details" {
+  type = list(object({
+    network_interface_name = string
+    subnet_name = string
   }))
 }

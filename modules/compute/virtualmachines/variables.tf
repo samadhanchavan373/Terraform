@@ -8,17 +8,22 @@ variable "resource_grp_location" {
   type        = string
 }
 
-variable "virtual_machine_count" {
-  description = "Number of virtual machines to create"
-  type        = number
+variable "virtual_machine_details" {
+  type = list(object({
+    virtual_machine_name   = string
+    script_name            = string
+    network_interface_name = string
+  }))
 }
 
-variable "virtual_network_interfaces_ids" {
-  description = "IDs of the virtual network interfaces"
-  type        = list(string)
+variable "network_interface_ids" {
+  type = map(string)
 }
 
-variable "virtual_machines_ip_addresses" {
-  description = "IP addresses of the virtual machines"
-  type        = list(string)
+variable "container_name" {
+  type = string
+}
+
+variable "storage_account_name" {
+  type = string
 }

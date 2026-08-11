@@ -1,39 +1,52 @@
 
 module "resource-group" {
-  source = "./modules/general/resourcegroup"
-  resource_grp_name = var.resource_grp_name
+  source                = "./modules/general/resourcegroup"
+  resource_grp_name     = var.resource_grp_name
   resource_grp_location = var.resource_grp_location
 }
 
 module "network" {
-  source = "./modules/networking/vnet"
-  resource_grp_name = var.resource_grp_name
-  resource_grp_location = var.resource_grp_location
-  vnet_name = var.vnet_name
-  vnet_address_prefix = var.vnet_address_prefix
-  vnet_subnet_count = var.vnet_subnet_count
-  network-interfaces-count = var.network-interfaces-count
-  public-ip-count = var.public-ip-count
+  source                       = "./modules/networking/vnet"
+  resource_grp_name            = var.resource_grp_name
+  resource_grp_location        = var.resource_grp_location
   network_security_group_rules = var.network_security_group_rules
-  depends_on = [module.resource-group] #imp
+  virtual_network_details      = local.virtual_network_details
+  subnet_details               = local.subnet_details
+  network_interface_details    = local.network_interface_details
+  depends_on                   = [module.resource-group] #imp
 }
 
 
-module "loadbalancer" {
-  source = "./modules/networking/loadbalancer"
-  resource_grp_name = var.resource_grp_name
-  resource_grp_location = var.resource_grp_location
-  virtual_machine_count = var.virtual_machine_count
-  virtual_network_id = module.network.virtual_network_id #imp
-  network_interface_private_ip_addresses = module.network.network_interface_private_ip_addresses #imp
-  depends_on = [module.network] #imp
+module "virtual-machine" {
+  source                  = "./modules/compute/virtualmachines"
+  resource_grp_name       = var.resource_grp_name
+  resource_grp_location   = var.resource_grp_location
+  virtual_machine_details = local.virtual_machine_details
+  network_interface_ids   = module.network.network_interface_ids
+  container_name          = "scripts"
+  storage_account_name    = module.storage-account.storage_account_name
+  depends_on              = [module.network, module.storage-account]
 }
 
-module "virtual-machines-scaleset" {
-  source = "./modules/compute/scalesets"
-  resource_grp_name = var.resource_grp_name
-  resource_grp_location = var.resource_grp_location
-  virtual_network_subnet_id = module.network.virtual_network_subnet_id
-  backend_address_pool_id = module.loadbalancer.backend_address_pool_id
-  depends_on = [module.loadbalancer] #imp
+
+module "storage-account" {
+  source                  = "./modules/storage/azurestorage"
+  resource_grp_name       = var.resource_grp_name
+  resource_grp_location   = var.resource_grp_location
+  storage_account_details = var.storage_account_details
+  container_names         = var.container_names
+  blobs                   = var.blobs
+  depends_on              = [module.resource-group]
+
+}
+
+
+module "application-gateway" {
+  source                  = "./modules/networking/applicationgateway"
+  resource_grp_name       = var.resource_grp_name
+  resource_grp_location   = var.resource_grp_location
+  application_gateway_details = var.application_gateway_details
+  backend_application_pool_details = var.backend_application_pool_details
+  network_interface_details = local.network_interface_details
+  depends_on              = [module.network, module.virtual-machine]
 }

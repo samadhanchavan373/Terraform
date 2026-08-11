@@ -1,44 +1,40 @@
 resource "azurerm_virtual_network" "virtual-network" {
-  name                = var.vnet_name
+  for_each = {for network in var.virtual_network_details : network.virtual_network_name => network}
+  name                = each.key
   location            = var.resource_grp_location
   resource_group_name = var.resource_grp_name
-  address_space       = [var.vnet_address_prefix]
+  address_space       = [each.value["virtual_network_address_space"]]
 }
 
 
 resource "azurerm_subnet" "network-subnets" {
-  count = var.vnet_subnet_count
-  name                 = "subnet-${count.index + 1}"
+  for_each = {for subnet in  var.subnet_details : subnet.subnet_name => subnet}
+
+  name                 = each.key
   resource_group_name  = var.resource_grp_name
-  virtual_network_name = azurerm_virtual_network.virtual-network.name
-  address_prefixes     = [cidrsubnet(var.vnet_address_prefix, 8, count.index)]
+  virtual_network_name = each.value.virtual_network_name
+  address_prefixes     = [each.value.subnet_address_prefix]
+  depends_on = [azurerm_virtual_network.virtual-network]
 }
 
-resource "azurerm_public_ip" "public-ipaddress" {
-  count              = var.public-ip-count
-  name                = "pip-${count.index + 1}"
-  location            = var.resource_grp_location
-  resource_group_name = var.resource_grp_name
-  allocation_method   = "Static"
-}
 
 resource "azurerm_network_interface" "network-interfaces" {
-  count = var.network-interfaces-count
-  name                = "nic-${count.index + 1}"
+ for_each = {for networkinterface in var.network_interface_details : networkinterface.network_interface_name => networkinterface}
+  name                =  each.key
   location            = var.resource_grp_location
   resource_group_name = var.resource_grp_name
 
   ip_configuration {
     name                          = "internal"
-    subnet_id                     = azurerm_subnet.network-subnets[count.index].id
+    subnet_id                     = azurerm_subnet.network-subnets[each.value.subnet_name].id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.public-ipaddress[count.index].id
   }
-  depends_on = [azurerm_subnet.network-subnets, azurerm_public_ip.public-ipaddress]
+  depends_on = [azurerm_subnet.network-subnets]
 }
 
 resource "azurerm_network_security_group" "network-security-group" {
-  name                = "network-nsg"
+  for_each = {for subnet in  var.subnet_details : subnet.subnet_name => subnet}
+  name = "${each.key}-nsg"
   location            = var.resource_grp_location
   resource_group_name = var.resource_grp_name
 
@@ -59,7 +55,8 @@ resource "azurerm_network_security_group" "network-security-group" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "subnet-nsg-associations" {
-  count = var.vnet_subnet_count
-  subnet_id                 = azurerm_subnet.network-subnets[count.index].id
-  network_security_group_id = azurerm_network_security_group.network-security-group.id
+  for_each = {for subnet in  var.subnet_details : subnet.subnet_name => subnet}
+  subnet_id                 = azurerm_subnet.network-subnets[each.key].id
+  network_security_group_id = azurerm_network_security_group.network-security-group[each.key].id
+  depends_on = [azurerm_subnet.network-subnets, azurerm_network_security_group.network-security-group]
 }

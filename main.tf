@@ -41,12 +41,18 @@ module "storage-account" {
 }
 
 
-module "application-gateway" {
-  source                  = "./modules/networking/applicationgateway"
-  resource_grp_name       = var.resource_grp_name
-  resource_grp_location   = var.resource_grp_location
-  application_gateway_details = var.application_gateway_details
-  backend_application_pool_details = var.backend_application_pool_details
-  network_interface_details = local.network_interface_details
-  depends_on              = [module.network, module.virtual-machine]
+module "firewall" {
+  source                                     = "./modules/networking/firewall"
+  resource_grp_name                          = var.resource_grp_name
+  resource_grp_location                      = var.resource_grp_location
+  virtual_network_name                       = "app-network"
+  subnet_ids                                 = module.network.subnet_ids
+  private_ip_addresses-of-network-interfaces = module.network.private_ip_addresses-of-network-interfaces
+  firewall_nat_rules                         = var.firewall_nat_rules
+  firewall_aplication_rule_collection        = var.firewall_aplication_rule_collection
+  depends_on                                 = [module.network]
+}
+
+output "private_ip_addresses-of-network-interfaces" {
+  value = module.network.private_ip_addresses-of-network-interfaces
 }

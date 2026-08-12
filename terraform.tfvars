@@ -17,23 +17,23 @@ environment = {
   app-network = {
     virtual_network_address_space = "10.0.0.0/16"
     subnets = {
-      images = {
+      web = {
         subnet_address_prefix = "10.0.0.0/24"
         network_interfaces = [
           {
-            name                 = "images-nic"
-            virtual_machine_name = "images-vm"
-            script_name          = "install.web_images.ssh"
+            name                 = "web-nic-01"
+            virtual_machine_name = "web-vm-01"
+            script_name          = "install.web.ssh"
           }
         ]
       }
-      videos = {
+      app = {
         subnet_address_prefix = "10.0.1.0/24"
         network_interfaces = [
           {
-            name                 = "videos-nic"
-            virtual_machine_name = "videos-vm"
-            script_name          = "install.web_videos.ssh"
+            name                 = "app-nic-02"
+            virtual_machine_name = "app-vm-01"
+            script_name          = "install.web.ssh"
           }
         ]
       }
@@ -51,25 +51,27 @@ storage_account_details = {
 container_names = ["scripts", "data"]
 
 blobs = {
-  "install.web_images.ssh" = {
+  "install.web.ssh" = {
     container_name = "scripts"
-    blob_location  = "./modules/compute/virtualmachines/install_web_images.ssh"
-  },
-  "install.web_videos.ssh" = {
-    container_name = "scripts"
-    blob_location  = "./modules/compute/virtualmachines/install_web_videos.ssh"
+    blob_location  = "./modules/compute/virtualmachines/install_web.ssh"
   }
 }
 
-application_gateway_details = [
-  "app-network", "app-gateway-subnet", "10.0.10.0/24"
-]
 
-backend_application_pool_details = {
-  "images" = {
-    network_interface_name = "images-nic"
+firewall_nat_rules = {
+  web-nic-01 = {
+    destination_port_number = 4001
   }
-  "videos" = {
-    network_interface_name = "videos-nic"
+  app-nic-02 = {
+    destination_port_number = 4002
+  }
+}
+
+firewall_aplication_rule_collection = {
+  web-nic-01 = {
+    allow_urls = ["www.google.com", "www.youtube.com", "www.facebook.com", "www.microsoft.com"]
+  }
+  app-nic-02 = {
+    allow_urls = ["www.google.com"]
   }
 }

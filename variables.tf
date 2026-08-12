@@ -47,12 +47,15 @@ variable "blobs" {
 }
 
 
-variable "application_gateway_details" {  
-  type = list(string)
+variable "firewall_nat_rules" {
+  type = map(object({
+    
+    destination_port_number = number
+  }))
 }
 
-variable "backend_application_pool_details" {
+variable "firewall_aplication_rule_collection" {
   type = map(object({
-    network_interface_name = string
-  }))
+    allow_urls = list(string)
+    }))
 }

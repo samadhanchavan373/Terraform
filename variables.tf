@@ -47,3 +47,16 @@ variable "virtual_machine_count" {
 }
 
 
+
+variable "metrix_alerts" {
+  type = map(object({
+    scope = string
+    metric_namespace = string
+    metric_name = string
+    aggregation = string
+    operator = string
+    threshold = number
+    }))
+}
+
+

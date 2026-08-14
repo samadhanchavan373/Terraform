@@ -1,16 +1,12 @@
-resource "azurerm_linux_virtual_machine" "linuxvm" {
+resource "azurerm_windows_virtual_machine" "webvms" {
   count               = var.virtual_machine_count
   name                = "webvm-${count.index + 1}"
   resource_group_name = var.resource_grp_name
   location            = var.resource_grp_location
-  size                = "Standard_B2as_v2"
+  size                = "Standard_B1s"
   admin_username      = "linuxadmin"
-  disable_password_authentication = false
   admin_password      = "testTEST@1234"
-  custom_data        =  data.local_file.cloudinit.content_base64
-  network_interface_ids = [
-    var.virtual_network_interfaces_ids[count.index]
-  ]
+  network_interface_ids = [var.virtual_network_interfaces_ids[count.index]]
 
   os_disk {
     caching              = "ReadWrite"
@@ -18,13 +14,9 @@ resource "azurerm_linux_virtual_machine" "linuxvm" {
   }
 
   source_image_reference {
-    publisher = "Canonical"
-    offer     = "0001-com-ubuntu-server-jammy"
-    sku       = "22_04-lts"
+    publisher = "MicrosoftWindowsServer"
+    offer     = "WindowsServer"
+    sku       = "2022-Datacenter"
     version   = "latest"
   }
 }
-
-data "local_file" "cloudinit" {
-    filename = "./modules/compute/virtualmachines/cloudinit"
-  }

@@ -41,3 +41,4 @@ variable "network_security_group_rules" {
     destination_port_range = string
   }))
 }
+

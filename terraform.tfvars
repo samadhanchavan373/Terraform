@@ -38,3 +38,26 @@ metrix_alerts = {
     threshold = 70
   }
 }
+
+user_list = {
+  "user1" = {
+    directory_name = "samadhanchavan373gmail.onmicrosoft.com"
+    user_principal_name = "user1"
+    display_name = "User 1"
+    mail = "user1@example.com"
+    password = "Password123!"
+    role = "Virtual Machine Contributor"
+    resource_type = "Virtual Machine"
+    resource_name = "webvm-1"
+  }
+  "user2" = {
+    directory_name = "samadhanchavan373gmail.onmicrosoft.com"
+    user_principal_name = "user2"
+    display_name = "User 2"
+    mail = "user2@example.com"
+    password = "Password123!"
+    role = "Reader"
+    resource_type = "Virtual Machine"
+    resource_name = "webvm-2"
+  }
+}

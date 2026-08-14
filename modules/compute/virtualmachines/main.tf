@@ -8,6 +8,10 @@ resource "azurerm_windows_virtual_machine" "webvms" {
   admin_password      = "testTEST@1234"
   network_interface_ids = [var.virtual_network_interfaces_ids[count.index]]
 
+  identity {
+    type = "SystemAssigned"
+  }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"

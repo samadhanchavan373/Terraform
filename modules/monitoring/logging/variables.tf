@@ -10,7 +10,8 @@ variable "resource_grp_location" {
 
 variable "virtual_machine_ids" {
   description = "IDs of the virtual machines"
-  type        = map(object({
+  type = map(object({
     virtual_machine_id = string
+    principal_id       = string
   }))
 }

@@ -53,3 +53,26 @@ resource "azurerm_monitor_data_collection_rule_association" "data_collection_rul
   data_collection_rule_id = azurerm_monitor_data_collection_rule.data_collection_rule.id
   target_resource_id      = each.value.virtual_machine_id
 }
+
+resource "azurerm_role_assignment" "ama_monitoring_publisher" {
+  for_each             = var.virtual_machine_ids
+  scope                = azurerm_monitor_data_collection_rule.data_collection_rule.id
+  role_definition_name = "Monitoring Metrics Publisher"
+  principal_id         = each.value.principal_id
+}
+
+resource "azurerm_virtual_machine_extension" "azure_monitor_agent" {
+  for_each                   = var.virtual_machine_ids
+  name                       = "AzureMonitorWindowsAgent"
+  virtual_machine_id         = each.value.virtual_machine_id
+  publisher                  = "Microsoft.Azure.Monitor"
+  type                       = "AzureMonitorWindowsAgent"
+  type_handler_version       = "1.0"
+  auto_upgrade_minor_version = true
+  automatic_upgrade_enabled  = true
+
+  depends_on = [
+    azurerm_monitor_data_collection_rule_association.data_collection_rule_association,
+    azurerm_role_assignment.ama_monitoring_publisher
+  ]
+}

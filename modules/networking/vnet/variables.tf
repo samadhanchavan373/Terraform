@@ -1,44 +1,38 @@
-variable "resource_grp_name" {
-  description = "Name of the resource group"
-  type        = string
-}
-
-variable "resource_grp_location" {
-  description = "Location of the resource group"
-  type        = string
-}
-
-variable "vnet_name" {
-  description = "Name of the virtual network"
-  type        = string
-}
-
-variable "vnet_address_prefix" {
-  description = "Address prefix for the virtual network"
-  type        = string
-}
-
-variable "vnet_subnet_count" {
-  description = "Number of subnets for the virtual network"
-  type        = number
-}
 
 
-variable "public-ip-count" {
-  description = "Number of public IPs to create"
-  type        = number
-}
-
-variable "network-interfaces-count" {
-  description = "Number of network interfaces to create"
-  type        = number
-}
-
-variable "network_security_group_rules" {
-  description = "List of security rules for the network security group"
+variable "virtual_network_details" {
   type = list(object({
-    priority               = number
-    destination_port_range = string
+    virtual_network_name          = string
+    virtual_network_address_space = string
+    resource_group_name = string
+    location = string
   }))
 }
 
+
+variable "subnet_details" {
+  type = list(object({
+    subnet_name = string
+    subnet_address_prefix = string
+    virtual_network_name = string
+    resource_group_name = string
+  }))
+}
+
+variable "network_security_group_rules" {
+  type = list(object({
+    virtual_network_name = string
+    subnet_name = string
+    resource_group_name = string
+    location = string
+    network_security_group_rules = list(object({
+      priority = number
+      destination_port_range = string
+      access = string
+      protocol = string
+      source_port_range = string
+      destination_address_prefix = string
+      source_address_prefix = string
+    }))
+  }))
+}

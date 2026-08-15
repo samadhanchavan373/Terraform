@@ -1,4 +1,5 @@
-resource "azurerm_resource_group" "app-rg" {
-  name = var.resource_grp_name
-  location = var.resource_grp_location
+resource "azurerm_resource_group" "resource_group" {
+  for_each = var.resource_grps
+  name = each.key
+  location = each.value.location  
 }

@@ -1,82 +1,72 @@
-variable "resource_grp_name" {
-  description = "Name of the resource group"
-  type        = string
-}
-
-variable "resource_grp_location" {
-  description = "Location of the resource group"
-  type        = string
-}
-
-variable "vnet_name" {
-  description = "Name of the virtual network"
-  type        = string
-}
-
-variable "vnet_address_prefix" {
-  description = "Address prefix for the virtual network"
-  type        = string
-}
-
-variable "vnet_subnet_count" {
-  description = "Number of subnets for the virtual network"
-  type        = number
-}
-
-variable "public-ip-count" {
-  description = "Number of public IPs to create"
-  type        = number
-}
-
-variable "network-interfaces-count" {
-  description = "Number of network interfaces to create"
-  type        = number
-}
-
-variable "network_security_group_rules" {
-  description = "List of security rules for the network security group"
-  type = list(object({
-    priority               = number
-    destination_port_range = string
+variable "resource_grps" {
+  type = map(object({
+    location = string
   }))
 }
 
-variable "virtual_machine_count" {
-  description = "Number of virtual machines to create"
-  type        = number
-}
-
-
-
-variable "metrix_alerts" {
+variable "environment" {
   type = map(object({
-    scope = string
-    metric_namespace = string
-    metric_name = string
-    aggregation = string
-    operator = string
-    threshold = number
+    virtual_network_address_space = string
+    resource_group_name           = string
+    location                      = string
+    subnets = map(object({
+      subnet_address_prefix = string
+      network_security_group_rules = list(object({
+        priority                   = number
+        destination_port_range     = string
+        access                     = string
+        protocol                   = string
+        source_port_range          = string
+        destination_address_prefix = string
+        source_address_prefix      = string
+      }))
     }))
+  }))
 }
 
-
-variable "user_list" {
-  description = "List of users to add to the virtual machines"
-  type        = map(object({  
-    directory_name = string
-    user_principal_name = string
-    display_name = string
-    mail = string
-    password = string
-    role = string
-    resource_type = string
-    resource_name = string
+variable "log-analytics-workspace" {
+  type = map(object({
+    resource_group_name = string
+    location            = string
   }))
 }
 
 
-variable "resource_list" {
+variable "storage-account" {
   type = map(object({
-    resource_type = string
+    resource_group_name = string
+    location            = string
+    account_tier        = string
+    account_replication_type = string
+    account_kind = string
+    is_hns_enabled = bool
+  }))
+}
+
+variable "dbapp-environment" {
+  type = map(object({
+    server = map(object({
+      resource_group_name = string
+      location            = string
+      database = map(object({
+        sku = string
+      }))
+    }))
+  }))
+}
+
+
+variable "keyvaults"  {
+ type = map(object({
+  resource_group_name = string
+  location = string
+ }))
+}
+
+variable "policies" {
+  type = map(object({
+    resource_group_name = string
+    parameter_name = string
+    parameter_value = string
   }))
 }

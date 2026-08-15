@@ -1,72 +1,137 @@
-resource_grp_name = "app-grp-lb"
-resource_grp_location = "Central India"
-
-vnet_name = "app-network"
-vnet_address_prefix = "10.0.0.0/16"
-vnet_subnet_count = 2
-public-ip-count = 2
-network-interfaces-count = 2
-
-network_security_group_rules = [
-  {
-    priority               = 100
-    destination_port_range = "3389"
-  },
-  {
-    priority               = 200
-    destination_port_range = "80"
+resource_grps = {
+  network-rg = {
+    location = "North Europe"
   }
-]
-
-virtual_machine_count = 2
-
-metrix_alerts = {
-  "network-threshold-alert" = {
-    scope = "webvm-1"
-    metric_namespace = "Microsoft.Compute/virtualMachines"
-    metric_name = "Network Out Total"
-    aggregation = "Total"
-    operator = "GreaterThan"
-    threshold = 70000
-  },
-  "cpu-threshold-alert" = {
-    scope = "webvm-2"
-    metric_namespace = "Microsoft.Compute/virtualMachines"
-    metric_name = "Percentage CPU"
-    aggregation = "Average"
-    operator = "GreaterThan"
-    threshold = 70
+  logging-rg = {
+    location = "UK South"
+  }
+  storage-rg = {
+    location = "North Europe"
+  }
+  security-rg = {
+    location = "UK South"
+  }
+  db-rg = {
+    location = "North Europe"
   }
 }
 
-user_list = {
-  "user1" = {
-    directory_name = "samadhanchavan373gmail.onmicrosoft.com"
-    user_principal_name = "user1"
-    display_name = "User 1"
-    mail = "user1@example.com"
-    password = "Password123!"
-    role = "Virtual Machine Contributor"
-    resource_type = "Virtual Machine"
-    resource_name = "webvm-1"
-  }
-  "user2" = {
-    directory_name = "samadhanchavan373gmail.onmicrosoft.com"
-    user_principal_name = "user2"
-    display_name = "User 2"
-    mail = "user2@example.com"
-    password = "Password123!"
-    role = "Reader"
-    resource_type = "Virtual Machine"
-    resource_name = "webvm-2"
-  }
-}
-
-resource_list = {
-  webvm-1 = {
-    resource_type = "Microsoft.Compute/virtualMachines"
+environment = {
+  production-hub-network = {
+    virtual_network_address_space = "10.0.0.0/16"
+    resource_group_name           = "network-rg"
+    location                      = "North Europe"
+    subnets = {
+      Gateway = {
+        subnet_address_prefix        = "10.0.1.0/24"
+        network_security_group_rules = []
+      }
+      AzureBastion = {
+        subnet_address_prefix        = "10.0.2.0/24"
+        network_security_group_rules = []
+      }
+      AzureFirewallSubnet = {
+        subnet_address_prefix        = "10.0.3.0/24"
+        network_security_group_rules = []
+      }
+    }
   }
   app-network = {
-    resource_type = "Microsoft.Network/virtualNetworks"
+    virtual_network_address_space = "10.1.0.0/16"
+    resource_group_name           = "network-rg"
+    location                      = "North Europe"
+    subnets = {
+      App = {
+        subnet_address_prefix = "10.1.0.0/24"
+        network_security_group_rules = [
+          {
+            priority                   = 1000
+            destination_port_range     = "*"
+            access                     = "Deny"
+            protocol                   = "Tcp"
+            source_port_range          = "*"
+            destination_address_prefix = "*"
+            source_address_prefix      = "*"
+          }
+        ]
+      }
+      Web = {
+        subnet_address_prefix        = "10.1.1.0/24"
+        network_security_group_rules = []
+      }
+    }
   }
 }
+
+log-analytics-workspace = {
+  security-log-workspace = {
+    resource_group_name = "logging-rg"
+    location            = "UK South"
+  }
+  central-log-workspace = {
+    resource_group_name = "logging-rg"
+    location            = "UK South"
+  }
+}
+
+
+storage-account = {
+  securitystac = {
+    resource_group_name = "security-rg"
+    location = "UK South"
+    account_tier = "Standard"
+    account_replication_type = "LRS"
+    account_kind = "StorageV2"
+    is_hns_enabled = false
+  }
+  dataenginestac = {
+    resource_group_name = "storage-rg"
+    location = "North Europe"
+    account_tier = "Standard"
+    account_replication_type = "LRS"
+    account_kind = "StorageV2"
+    is_hns_enabled = true
+  }
+} 
+
+
+dbapp-environment = {
+  production = {
+    server = {
+      engsqlserver = {
+        resource_group_name = "db-rg"
+        location            = "Central India"
+        database = {
+          datadb = {
+            sku = "S0"
+          }
+        }
+      }
+      centralsqlserver = {
+        resource_group_name = "db-rg"
+        location            = "Central India"
+        database = {
+          centralsqldb = {
+            sku = "S0"
+          }
+        }
+      }
+    }
+  }
+}
+
+
+keyvaults = {
+  securityvault = {
+      resource_group_name = "security-rg"
+      location = "UK South"
+    }
+  }
+
+  policies = {
+   "Allowed resource types" = {
+      resource_group_name = "network-rg"
+      parameter_name = "ListOfResourceTypesAllowed"
+      parameter_value = "microsoft.compute/virtualmachines" # will not delete exisiting resources 
+    }
+  }

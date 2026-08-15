@@ -61,3 +61,12 @@ user_list = {
     resource_name = "webvm-2"
   }
 }
+
+resource_list = {
+  webvm-1 = {
+    resource_type = "Microsoft.Compute/virtualMachines"
+  }
+  app-network = {
+    resource_type = "Microsoft.Network/virtualNetworks"
+  }
+}

@@ -47,9 +47,9 @@ module "logging" {
   depends_on            = [module.virtual-machines]
 }
 
-/*module "identity" {
+module "identity" {
   source              = "./modules/identity"
   user_list           = var.user_list
   virtual_machine_ids = module.virtual-machines.virtual_machine_ids
   depends_on          = [module.virtual-machines]
-}*/
+}

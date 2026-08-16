@@ -25,37 +25,7 @@ variable "environment" {
       network_interfaces = list(object({
         name                 = string
         virtual_machine_name = string
-        script_name          = string
       }))
     }))
   }))
-}
-
-variable "storage_account_details" {
-  type = map(string)
-}
-
-variable "container_names" {
-  type = list(string)
-}
-
-variable "blobs" {
-  type = map(object({
-    container_name = string
-    blob_location  = string
-  }))
-}
-
-
-variable "firewall_nat_rules" {
-  type = map(object({
-    
-    destination_port_number = number
-  }))
-}
-
-variable "firewall_aplication_rule_collection" {
-  type = map(object({
-    allow_urls = list(string)
-    }))
 }
